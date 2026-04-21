@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inversiones Cesar Gonzalez 2022 c.a - Gestión de Precios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(rgba(248, 250, 252, 0.9), rgba(248, 250, 252, 0.9)), 
+                        url('https://images.unsplash.com/photo-1556740734-7f9a2b7a0f42?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-attachment: fixed;
+            background-size: cover;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .highlight {
+            background-color: #dcfce7;
+            color: #166534;
+            padding: 0 2px;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        /* Animación para el panel flotante */
+        @keyframes slideUp {
+            from { transform: translate(-50%, 100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .animate-slide-up { animation: slideUp 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="text-slate-900 min-h-screen pb-24">
+
+    <nav class="bg-slate-900 text-white p-5 sticky top-0 z-50 shadow-2xl border-b border-blue-500/50">
+        <div class="container mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2 rounded-xl shadow-lg">
+                    <span class="text-xl">🏬</span>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-tight uppercase italic text-white">Inversiones Cesar Gonzales</h1>
+                    <p class="text-[10px] text-blue-400 font-bold uppercase tracking-[0.2em]">Control de Precios e Inventario</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div class="bg-slate-800 px-4 py-2 rounded-2xl flex items-center gap-3 border border-slate-700 shadow-inner">
+                    <span class="text-[10px] font-black text-emerald-400 uppercase">Tasa Actual</span>
+                    <input type="number" id="tasa-input" value="36.50" step="0.01"
+                        class="bg-transparent text-white font-bold w-20 text-center outline-none border-b border-slate-600 focus:border-emerald-400"
+                        oninput="saveTasa()">
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="exportarDatos()" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-2 rounded-xl flex items-center gap-2 text-[10px] font-bold transition-all border border-slate-500">📤 Exportar</button>
+                    <label class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-2 rounded-xl flex items-center gap-2 text-[10px] font-bold transition-all border border-slate-500 cursor-pointer">
+                        📥 Importar
+                        <input type="file" id="import-file" class="hidden" onchange="importarDatos(event)">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 md:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <section class="lg:col-span-4">
+                <div class="glass-card p-8 rounded-[2.5rem] sticky top-28 shadow-2xl border border-white">
+                    <h3 id="form-title" class="text-xl font-black mb-8 flex items-center gap-3 text-slate-800 uppercase italic">
+                        <span class="bg-blue-600 text-white p-2 rounded-xl shadow-md">📝</span> Registro
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <input type="hidden" id="edit-id">
+                        
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1">Categoría</label>
+                            <select id="prod-categoria" class="w-full bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl outline-none font-bold text-slate-700 focus:border-blue-500 appearance-none">
+                                <option value="Confitería">🍬 Confitería</option>
+                                <option value="Bebidas">🥤 Bebidas</option>
+                                <option value="Secos">🥫 Secos</option>
+                                <option value="Charcutería">🧀 Charcutería</option>
+                                <option value="Limpieza">🧹 Limpieza</option>
+                                <option value="Quincallería">🛠️ Quincallería</option>
+                                <option value="Aseo Personal">🧼 Aseo Personal</option>
+                                <option value="Otros">📦 Otros</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1">Nombre del Producto</label>
+                            <input type="text" id="prod-nombre" placeholder="Nombre del producto..." class="w-full bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl font-bold outline-none focus:border-blue-500 transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1">Ubicación (Opcional)</label>
+                            <input type="text" id="prod-celda" placeholder="A-1" class="w-full bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl font-bold text-center outline-none focus:border-blue-500 text-blue-600 uppercase">
+                        </div>
+
+                        <div class="bg-blue-50/50 p-5 rounded-3xl border border-blue-100 space-y-4 shadow-inner">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-500 uppercase mb-2 ml-1">Costo Bs.</label>
+                                    <input type="number" id="input-bs" step="0.01" placeholder="0.00" 
+                                        class="w-full bg-white border-2 border-emerald-100 p-4 rounded-2xl font-black text-center text-emerald-600 outline-none focus:border-emerald-400"
+                                        oninput="convertirBsAUsd()">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-500 uppercase mb-2 ml-1">Precio $</label>
+                                    <input type="number" id="prod-precio" step="0.01" placeholder="0.00"
+                                        class="w-full bg-white border-2 border-blue-100 p-4 rounded-2xl font-black text-center text-blue-600 outline-none focus:border-blue-400"
+                                        oninput="limpiarBs()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="agregarProducto()" id="btn-submit" class="w-full bg-slate-900 text-white font-black py-5 rounded-2xl hover:bg-blue-600 transition-all uppercase text-xs tracking-[0.2em] shadow-xl">
+                            Guardar Producto
+                        </button>
+                        <button onclick="limpiarFormulario()" id="btn-cancel" class="hidden w-full text-slate-400 font-bold py-2 text-xs uppercase hover:text-red-500 transition-colors">
+                            Cancelar Edición
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="lg:col-span-8">
+                <div class="glass-card rounded-[2.5rem] overflow-hidden shadow-2xl min-h-[600px] flex flex-col border border-white">
+                    <div class="p-6 bg-white/80 border-b border-slate-100">
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-xl">🔍</div>
+                            <input type="text" id="buscador" 
+                                placeholder="Búsqueda rápida..."
+                                class="w-full bg-slate-100 border-none pl-14 pr-4 py-5 rounded-2xl font-bold text-slate-700 outline-none ring-2 ring-transparent focus:ring-blue-500 focus:bg-white transition-all shadow-inner text-sm"
+                                onkeyup="renderizar()">
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto flex-grow">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50 text-slate-400 text-[10px] uppercase font-black">
+                                <tr>
+                                    <th class="p-6 w-10">
+                                        <input type="checkbox" id="select-all" onclick="toggleSelectAll()" class="w-4 h-4 rounded border-slate-300">
+                                    </th>
+                                    <th class="p-6">Producto</th>
+                                    <th class="p-6 text-center">Tasa Reg.</th>
+                                    <th class="p-6 text-right">USD</th>
+                                    <th class="p-6 text-right bg-blue-50/50 text-blue-600">Bs. Actual</th>
+                                    <th class="p-6 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                        <div id="no-results" class="hidden p-20 text-center">
+                            <div class="text-5xl mb-4">🏜️</div>
+                            <h3 class="text-slate-400 font-black uppercase text-sm">No se encontraron resultados</h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="bulk-actions" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white p-4 rounded-3xl shadow-2xl z-[100] border border-blue-500 flex flex-wrap items-center gap-4 transition-all animate-slide-up">
+        <span class="text-[10px] font-black uppercase ml-2 text-blue-400"><span id="selected-count" class="text-white text-sm">0</span> Seleccionados</span>
+        <div class="h-6 w-[1px] bg-slate-700"></div>
+        
+        <select id="bulk-cat" class="bg-slate-800 text-[10px] font-bold p-2 rounded-xl outline-none border border-slate-700 text-white">
+            <option value="">Cambiar Categoría...</option>
+            <option value="Confitería">🍬 Confitería</option>
+            <option value="Bebidas">🥤 Bebidas</option>
+            <option value="Secos">🥫 Secos</option>
+            <option value="Charcutería">🧀 Charcutería</option>
+            <option value="Limpieza">🧹 Limpieza</option>
+            <option value="Quincallería">🛠️ Quincallería</option>
+            <option value="Aseo Personal">🧼 Aseo Personal</option>
+            <option value="Otros">📦 Otros</option>
+        </select>
+
+        <input type="number" id="bulk-tasa" placeholder="Nueva Tasa" step="0.01" class="bg-slate-800 text-[10px] font-bold p-2 rounded-xl w-24 border border-slate-700 text-white placeholder-slate-500">
+        
+        <button onclick="aplicarCambiosMasivos()" class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-xl text-[10px] font-black uppercase transition-colors shadow-lg">
+            Aplicar Cambios
+        </button>
+        <button onclick="deseleccionarTodo()" class="text-slate-400 hover:text-white text-[10px] font-bold uppercase px-2">Cancelar</button>
+    </div>
+
+    <script>
+        let inventario = JSON.parse(localStorage.getItem('cesar_inventario')) || [];
+        const categoriaIconos = { "Confitería":"🍬", "Bebidas":"🥤", "Secos":"🥫", "Charcutería":"🧀", "Limpieza":"🧹", "Quincallería":"🛠️", "Aseo Personal":"🧼", "Otros":"📦" };
+
+        function saveTasa() {
+            localStorage.setItem('cesar_tasa', document.getElementById('tasa-input').value);
+            renderizar();
+        }
+
+        function convertirBsAUsd() {
+            const tasa = parseFloat(document.getElementById('tasa-input').value) || 0;
+            const precioBs = parseFloat(document.getElementById('input-bs').value) || 0;
+            if (tasa > 0 && precioBs > 0) document.getElementById('prod-precio').value = (precioBs / tasa).toFixed(2);
+        }
+
+        function limpiarBs() { document.getElementById('input-bs').value = ''; }
+
+        function agregarProducto() {
+            const cat = document.getElementById('prod-categoria').value;
+            const nom = document.getElementById('prod-nombre').value.trim();
+            const cel = document.getElementById('prod-celda').value.trim();
+            const pre = parseFloat(document.getElementById('prod-precio').value);
+            const tasaHoy = document.getElementById('tasa-input').value;
+
+            if (!nom || isNaN(pre)) return alert("Por favor indica nombre y precio.");
+
+            const editId = document.getElementById('edit-id').value;
+            if (editId) inventario = inventario.filter(p => p.id != editId);
+
+            inventario.push({ 
+                id: editId ? parseInt(editId) : Date.now(), 
+                categoria: cat, 
+                nombre: nom, 
+                celda: cel || 'S/U', 
+                precio: pre,
+                tasaRegistro: tasaHoy
+            });
+
+            limpiarFormulario();
+            saveAndRender();
+        }
+
+        // Lógica de Selección Múltiple
+        function toggleSelectAll() {
+            const isChecked = document.getElementById('select-all').checked;
+            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = isChecked);
+            updateBulkPanel();
+        }
+
+        function updateBulkPanel() {
+            const seleccionados = document.querySelectorAll('.row-checkbox:checked').length;
+            const panel = document.getElementById('bulk-actions');
+            document.getElementById('selected-count').innerText = seleccionados;
+            panel.classList.toggle('hidden', seleccionados === 0);
+        }
+
+        function deseleccionarTodo() {
+            document.getElementById('select-all').checked = false;
+            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = false);
+            updateBulkPanel();
+        }
+
+        function aplicarCambiosMasivos() {
+            const checkboxes = document.querySelectorAll('.row-checkbox:checked');
+            const nuevaCat = document.getElementById('bulk-cat').value;
+            const nuevaTasa = document.getElementById('bulk-tasa').value;
+
+            if (!nuevaCat && !nuevaTasa) return alert("Selecciona una nueva categoría o ingresa una tasa.");
+
+            const ids = Array.from(checkboxes).map(cb => parseInt(cb.value));
+
+            inventario = inventario.map(p => {
+                if (ids.includes(p.id)) {
+                    return {
+                        ...p,
+                        categoria: nuevaCat || p.categoria,
+                        tasaRegistro: nuevaTasa || p.tasaRegistro
+                    };
+                }
+                return p;
+            });
+
+            // Resetear inputs del panel
+            document.getElementById('bulk-cat').value = "";
+            document.getElementById('bulk-tasa').value = "";
+            deseleccionarTodo();
+            saveAndRender();
+        }
+
+        function editarProducto(id) {
+            const p = inventario.find(p => p.id === id);
+            document.getElementById('prod-categoria').value = p.categoria;
+            document.getElementById('prod-nombre').value = p.nombre;
+            document.getElementById('prod-celda').value = p.celda;
+            document.getElementById('prod-precio').value = p.precio;
+            document.getElementById('edit-id').value = id;
+            document.getElementById('btn-submit').innerText = 'Actualizar Datos';
+            document.getElementById('btn-cancel').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function eliminarProducto(id) {
+            if(confirm('¿Borrar este producto?')) {
+                inventario = inventario.filter(p => p.id !== id);
+                saveAndRender();
+            }
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('cesar_inventario', JSON.stringify(inventario));
+            renderizar();
+        }
+
+        function renderizar() {
+            const body = document.getElementById('inventory-body');
+            const tasaActual = parseFloat(document.getElementById('tasa-input').value) || 1;
+            const query = document.getElementById('buscador').value.toLowerCase();
+            
+            let html = '';
+            const filtrados = inventario.filter(p => 
+                p.nombre.toLowerCase().includes(query) || 
+                p.categoria.toLowerCase().includes(query)
+            ).sort((a,b) => a.nombre.localeCompare(b.nombre));
+
+            document.getElementById('no-results').classList.toggle('hidden', filtrados.length > 0);
+
+            filtrados.forEach(p => {
+                const precioBsActual = (p.precio * tasaActual).toLocaleString('es-VE', { minimumFractionDigits: 2 });
+                const nombreHTML = query ? p.nombre.replace(new RegExp(`(${query})`, 'gi'), '<span class="highlight">$1</span>') : p.nombre;
+
+                html += `
+                    <tr class="hover:bg-blue-50/50 bg-white/60 transition-colors">
+                        <td class="p-6">
+                            <input type="checkbox" class="row-checkbox w-4 h-4 rounded border-slate-300 cursor-pointer" value="${p.id}" onchange="updateBulkPanel()">
+                        </td>
+                        <td class="p-6">
+                            <div class="font-black text-slate-800">${nombreHTML}</div>
+                            <div class="text-[9px] font-bold text-blue-500 uppercase">${categoriaIconos[p.categoria]} ${p.categoria} | ${p.celda}</div>
+                        </td>
+                        <td class="p-6 text-center">
+                            <span class="bg-amber-50 text-amber-600 px-3 py-1 rounded-lg text-[10px] font-black border border-amber-100">
+                                ${p.tasaRegistro || '---'}
+                            </span>
+                        </td>
+                        <td class="p-6 text-right font-bold text-slate-400">$${p.precio.toFixed(2)}</td>
+                        <td class="p-6 text-right bg-blue-50/30">
+                            <span class="text-blue-700 font-black text-sm">Bs. ${precioBsActual}</span>
+                        </td>
+                        <td class="p-6 text-center">
+                            <div class="flex gap-2 justify-center">
+                                <button onclick="editarProducto(${p.id})" class="p-2 bg-white rounded-lg shadow-sm hover:scale-110 transition-transform">✏️</button>
+                                <button onclick="eliminarProducto(${p.id})" class="p-2 bg-white rounded-lg shadow-sm hover:scale-110 hover:text-red-500 transition-transform">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+            body.innerHTML = html;
+            updateBulkPanel(); // Para asegurar que el panel se oculte si se borran elementos
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('prod-nombre').value = '';
+            document.getElementById('prod-celda').value = '';
+            document.getElementById('prod-precio').value = '';
+            document.getElementById('input-bs').value = '';
+            document.getElementById('edit-id').value = '';
+            document.getElementById('btn-submit').innerText = 'Guardar Producto';
+            document.getElementById('btn-cancel').classList.add('hidden');
+        }
+
+        function exportarDatos() {
+            const data = { inventario, tasa: document.getElementById('tasa-input').value };
+            const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
+            const url = URL.createObjectURL(blob);
+            const dl = document.createElement('a');
+            dl.href = url;
+            dl.download = `Inventario_Cesar_${new Date().toISOString().split('T')[0]}.json`;
+            dl.click();
+        }
+
+        function importarDatos(event) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.inventario) {
+                        inventario = data.inventario;
+                        document.getElementById('tasa-input').value = data.tasa || 36.50;
+                        saveAndRender();
+                    }
+                } catch (err) { alert("Error al cargar archivo."); }
+            };
+            reader.readAsText(event.target.files[0]);
+        }
+
+        window.onload = () => {
+            const savedTasa = localStorage.getItem('cesar_tasa');
+            if (savedTasa) document.getElementById('tasa-input').value = savedTasa;
+            renderizar();
+        };
+    </script>
+</body>
+</html>
